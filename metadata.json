@@ -1,0 +1,6 @@
+{
+  "name": "TopZero Sourcing",
+  "description": "An enterprise-grade B2B sourcing and RFQ platform with automated supplier matchmaking and AI-powered risk assessment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

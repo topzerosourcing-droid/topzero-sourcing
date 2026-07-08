@@ -1,0 +1,210 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account registration and role profile properties",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "companyName": { "type": "string" },
+        "role": { "type": "string", "enum": ["buyer", "supplier", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "companyName", "role", "createdAt"]
+    },
+    "RFQ": {
+      "title": "RFQ",
+      "description": "Request for quotation specification document",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "targetPrice": { "type": "number" },
+        "deliveryDate": { "type": "string" },
+        "complianceRequirements": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "active", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "companyName": { "type": "string" }
+      },
+      "required": ["id", "title", "category", "description", "quantity", "unit", "targetPrice", "deliveryDate", "status", "createdAt", "createdBy", "companyName"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Supplier quotation submitted for an RFQ",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "rfqId": { "type": "string" },
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "pricePerUnit": { "type": "number" },
+        "shippingCost": { "type": "number" },
+        "leadTimeDays": { "type": "number" },
+        "paymentTerms": { "type": "string" },
+        "specificationsMatched": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "rfqId", "supplierId", "supplierName", "pricePerUnit", "shippingCost", "leadTimeDays", "paymentTerms", "specificationsMatched", "status", "notes", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter email subscription registration",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "subscribedAt"]
+    },
+    "ContactSubmission": {
+      "title": "ContactSubmission",
+      "description": "Contact form inquiry details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "company": { "type": "string" },
+        "phone": { "type": "string" },
+        "country": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "inquiryType": { "type": "string", "enum": ["General", "Buyer RFQ", "Supplier Application", "Partnership", "Complaint"] },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "inquiryType", "submittedAt"]
+    },
+    "SupplierApplication": {
+      "title": "SupplierApplication",
+      "description": "Comprehensive supplier onboarding application",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "companyLegalName": { "type": "string" },
+        "countryOfRegistration": { "type": "string" },
+        "cityState": { "type": "string" },
+        "yearEstablished": { "type": "number" },
+        "companyType": { "type": "string", "enum": ["Manufacturer", "Trading Company", "Wholesaler", "Distributor", "Agent"] },
+        "website": { "type": "string" },
+        "businessRegNumber": { "type": "string" },
+        "taxIdVatNumber": { "type": "string" },
+        "productCategories": { "type": "array" },
+        "mainProducts": { "type": "string" },
+        "moqValue": { "type": "number" },
+        "moqUnit": { "type": "string" },
+        "productionCapacity": { "type": "string" },
+        "minPrice": { "type": "number" },
+        "maxPrice": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP", "CNY"] },
+        "priceUnit": { "type": "string" },
+        "samplePolicy": { "type": "string", "enum": ["Free", "Paid", "Not Available"] },
+        "sampleLeadTime": { "type": "string" },
+        "acceptedPaymentTerms": { "type": "array" },
+        "shippingTermsOffered": { "type": "array" },
+        "nearestPort": { "type": "string" },
+        "mainExportMarkets": { "type": "array" },
+        "languagesSpoken": { "type": "array" },
+        "certifications": { "type": "array" },
+        "businessLicenseUrl": { "type": "string" },
+        "factoryPhotos": { "type": "array" },
+        "certificationDocuments": { "type": "array" },
+        "contactPersonName": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneCountryCode": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsApp": { "type": "string" },
+        "whatsAppCountryCode": { "type": "string" },
+        "weChatId": { "type": "string" },
+        "linkedInProfile": { "type": "string" },
+        "companyDescription": { "type": "string" },
+        "whyPartner": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending Review", "Approved", "Rejected"] },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "applicationId", "companyName", "companyLegalName", "countryOfRegistration", "cityState", "yearEstablished", "companyType",
+        "businessRegNumber", "taxIdVatNumber", "productCategories", "mainProducts", "moqValue", "moqUnit", "productionCapacity",
+        "minPrice", "maxPrice", "currency", "priceUnit", "samplePolicy", "sampleLeadTime", "acceptedPaymentTerms",
+        "shippingTermsOffered", "nearestPort", "mainExportMarkets", "languagesSpoken", "certifications",
+        "contactPersonName", "jobTitle", "email", "phoneCountryCode", "phone", "companyDescription", "whyPartner", "status", "submittedAt"
+      ]
+    },
+    "BuyerRFQ": {
+      "title": "BuyerRFQ",
+      "description": "Comprehensive buyer RFQ submissions from the public quote form",
+      "type": "object",
+      "properties": {
+        "rfqNumber": { "type": "string" },
+        "productName": { "type": "string" },
+        "category": { "type": "string", "enum": ["Agriculture", "Food", "Construction", "Chemicals", "Packaging", "Textiles", "Machinery"] },
+        "specification": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "shippingTerms": { "type": "string" },
+        "destinationCountry": { "type": "string" },
+        "destinationPort": { "type": "string" },
+        "paymentTerms": { "type": "string" },
+        "preferredRegion": { "type": "string" },
+        "targetPrice": { "type": "number" },
+        "currency": { "type": "string" },
+        "packagingRequirements": { "type": "string" },
+        "specialRequirements": { "type": "string" },
+        "deliveryDate": { "type": "string" },
+        "companyName": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "website": { "type": "string" },
+        "heardAboutUs": { "type": "string" },
+        "status": { "type": "string", "enum": ["New", "In Progress", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "rfqNumber", "productName", "category", "specification", "quantity", "unit",
+        "shippingTerms", "destinationCountry", "destinationPort", "paymentTerms",
+        "preferredRegion", "targetPrice", "currency", "packagingRequirements",
+        "specialRequirements", "deliveryDate", "companyName", "contactPerson", "email", "phone", "status", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Information regarding the sourcing company profile"
+    },
+    "/rfqs/{rfqId}": {
+      "schema": "RFQ",
+      "description": "Active Requests for Quotes"
+    },
+    "/quotes/{quoteId}": {
+      "schema": "Quote",
+      "description": "Quotations submitted by factory partners"
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": "NewsletterSubscriber",
+      "description": "Subscribers for newsletters"
+    },
+    "/contacts/{contactId}": {
+      "schema": "ContactSubmission",
+      "description": "Submitted contact/inquiry forms"
+    },
+    "/buyer_rfqs/{rfqId}": {
+      "schema": "BuyerRFQ",
+      "description": "Submitted public RFQ requests from potential buyers"
+    },
+    "/supplier_applications/{applicationId}": {
+      "schema": "SupplierApplication",
+      "description": "Submitted supplier onboarding applications"
+    }
+  }
+}

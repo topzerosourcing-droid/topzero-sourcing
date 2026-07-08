@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 2. Users Collection Rules
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && 
+                    request.auth.uid == userId && 
+                    incoming().uid == userId &&
+                    incoming().role in ['buyer', 'supplier', 'admin'] &&
+                    incoming().companyName is string &&
+                    incoming().companyName.size() <= 200;
+                    
+      allow update: if isSignedIn() && 
+                    request.auth.uid == userId &&
+                    incoming().uid == userId &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['companyName', 'role', 'displayName']);
+    }
+
+    // 3. RFQs Collection Rules
+    match /rfqs/{rfqId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && 
+                    isValidId(rfqId) && 
+                    incoming().createdBy == request.auth.uid && 
+                    incoming().title is string &&
+                    incoming().title.size() <= 200 &&
+                    incoming().quantity is number &&
+                    incoming().targetPrice is number &&
+                    incoming().status == 'active';
+
+      allow update: if isSignedIn() && (
+        // Buyer editing their active RFQ
+        (existing().createdBy == request.auth.uid && 
+         incoming().createdBy == request.auth.uid &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'quantity', 'targetPrice', 'deliveryDate', 'status'])) ||
+        // Server integration injecting AI assessments
+        (incoming().diff(existing()).affectedKeys().hasOnly(['aiAnalysis']))
+      );
+    }
+
+    // 4. Quotes (Bids) Collection Rules
+    match /quotes/{quoteId} {
+      // Accessible if you are the bidding supplier OR if you are the buyer who created the target RFQ
+      allow read: if isSignedIn() && (
+        resource.data.supplierId == request.auth.uid || 
+        get(/databases/$(database)/documents/rfqs/$(resource.data.rfqId)).data.createdBy == request.auth.uid
+      );
+
+      allow create: if isSignedIn() && 
+                    isValidId(quoteId) && 
+                    incoming().supplierId == request.auth.uid && 
+                    incoming().status == 'pending' &&
+                    exists(/databases/$(database)/documents/rfqs/$(incoming().rfqId));
+
+      allow update: if isSignedIn() && (
+        // Supplier can modify specs and pricing
+        (existing().supplierId == request.auth.uid && 
+         incoming().supplierId == request.auth.uid &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['pricePerUnit', 'shippingCost', 'leadTimeDays', 'paymentTerms', 'notes'])) ||
+        // Buyer can accept or reject the quote status (Award Contract Action)
+        (get(/databases/$(database)/documents/rfqs/$(existing().rfqId)).data.createdBy == request.auth.uid &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+    }
+
+    // 5. Public Newsletter Subscribers Rules
+    match /newsletter_subscribers/{subscriberId} {
+      allow create: if isValidId(subscriberId) &&
+                    incoming().email is string &&
+                    incoming().email.size() <= 256;
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // 6. Public Contact Form Submissions Rules
+    match /contacts/{contactId} {
+      allow create: if isValidId(contactId) &&
+                    incoming().name is string &&
+                    incoming().name.size() <= 128 &&
+                    incoming().email is string &&
+                    incoming().email.size() <= 256 &&
+                    incoming().subject is string &&
+                    incoming().subject.size() <= 256 &&
+                    incoming().message is string &&
+                    incoming().message.size() <= 4096;
+      allow read: if isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+  }
+}
